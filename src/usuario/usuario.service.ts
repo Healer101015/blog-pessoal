@@ -1,0 +1,10 @@
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class UsuarioService {
+    findAll() {
+
+        return "Lista de usuários"
+    }
+
+}
