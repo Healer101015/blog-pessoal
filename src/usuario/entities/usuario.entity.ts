@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
-import { Postagem } from '../';
+import { Postagem } from '../../postagem/entities/postagem.entity';
 
 @Entity('tb_usuarios')
 export class Usuario {

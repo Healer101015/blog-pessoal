@@ -17,7 +17,7 @@ import { AuthModule } from './auth/auth.module';
       host: 'localhost',
       port: 3306,
       username: 'root',
-      password: 'root',
+      password: 'JOAO@123',
       database: 'db_blogpessoal',
       entities: [Usuario, Tema, Postagem],
       synchronize: true,
