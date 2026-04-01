@@ -9,7 +9,7 @@ export class PostagemService {
         @InjectRepository(Postagem)
         private postagemRepository: Repository<Postagem>,
     ) { }
-
+    //teste
 
     async findAll(): Promise<Postagem[]> {
         return await this.postagemRepository.find({
