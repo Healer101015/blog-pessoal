@@ -1,31 +1,27 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-
-import { Usuario } from './usuario/entities/usuario.entity';
-import { Tema } from './tema/entities/tema.entity';
-import { Postagem } from './postagem/entities/postagem.entity';
-
-import { UsuarioModule } from './usuario/usuario.module';
-import { TemaModule } from './tema/tema.module';
+import { AppController } from './app.controller';
 import { PostagemModule } from './postagem/postagem.module';
+import { TemaModule } from './tema/tema.module';
 import { AuthModule } from './auth/auth.module';
+import { UsuarioModule } from './usuario/usuario.module';
+import { ConfigModule } from '@nestjs/config';
+import { ProdService } from './data/services/prod.service';
+import { DevService } from './data/services/dev.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forRoot({
-      type: 'mysql',
-      host: 'localhost',
-      port: 3306,
-      username: 'root',
-      password: 'JOAO@123',
-      database: 'db_blogpessoal',
-      entities: [Usuario, Tema, Postagem],
-      synchronize: true,
+    ConfigModule.forRoot(),
+    TypeOrmModule.forRootAsync({
+      useClass: DevService, // <--- AQUI: Mudei de ProdService para DevService
+      imports: [ConfigModule],
     }),
-    UsuarioModule,
-    TemaModule,
     PostagemModule,
+    TemaModule,
     AuthModule,
+    UsuarioModule
   ],
+  controllers: [AppController],
+  providers: [],
 })
 export class AppModule { }

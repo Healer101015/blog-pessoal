@@ -1,32 +1,39 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Put } from '@nestjs/common';
-import { UsuarioService } from './usuario.service';
-import { Usuario } from './entities/usuario.entity';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Put, UseGuards } from "@nestjs/common";
+import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
+import { JwtAuthGuard } from "../auth/jwt-auth.guard"; // Ajuste o caminho consoante a sua pasta
+import { Usuario } from "./entities/usuario.entity";
+import { UsuarioService } from "./usuario.service";
 
-@Controller('/usuarios')
+@ApiTags('Usuario')
+@Controller("/usuarios")
+@ApiBearerAuth()
 export class UsuarioController {
     constructor(private readonly usuarioService: UsuarioService) { }
 
+    @UseGuards(JwtAuthGuard)
     @Get('/all')
     @HttpCode(HttpStatus.OK)
     findAll(): Promise<Usuario[]> {
         return this.usuarioService.findAll();
     }
 
+    @UseGuards(JwtAuthGuard)
     @Get('/:id')
     @HttpCode(HttpStatus.OK)
     findById(@Param('id', ParseIntPipe) id: number): Promise<Usuario> {
-        return this.usuarioService.findById(id);
+        return this.usuarioService.findById(id)
     }
 
-    @Post('/cadastrar')
     @HttpCode(HttpStatus.CREATED)
-    create(@Body() usuario: Usuario): Promise<Usuario> {
-        return this.usuarioService.create(usuario);
+    @Post('/cadastrar')
+    async create(@Body() usuario: Usuario): Promise<Usuario> {
+        return await this.usuarioService.create(usuario);
     }
 
+    @UseGuards(JwtAuthGuard)
     @Put('/atualizar')
     @HttpCode(HttpStatus.OK)
-    update(@Body() usuario: Usuario): Promise<Usuario> {
+    async update(@Body() usuario: Usuario): Promise<Usuario> {
         return this.usuarioService.update(usuario);
     }
 }

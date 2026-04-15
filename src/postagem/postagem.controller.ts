@@ -1,8 +1,13 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Put } from '@nestjs/common';
-import { PostagemService } from './postagem.service';
-import { Postagem } from './entities/postagem.entity';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Put, UseGuards } from "@nestjs/common";
+import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
+import { JwtAuthGuard } from "../auth/jwt-auth.guard"; // Ajuste o caminho consoante a sua pasta
+import { Postagem } from "./entities/postagem.entity";
+import { PostagemService } from "./postagem.service";
 
-@Controller('/postagens')
+@ApiTags('Postagem')
+@UseGuards(JwtAuthGuard)
+@Controller("/postagens")
+@ApiBearerAuth()
 export class PostagemController {
     constructor(private readonly postagemService: PostagemService) { }
 
@@ -12,13 +17,11 @@ export class PostagemController {
         return this.postagemService.findAll();
     }
 
-
     @Get('/:id')
     @HttpCode(HttpStatus.OK)
     findById(@Param('id', ParseIntPipe) id: number): Promise<Postagem> {
         return this.postagemService.findById(id);
     }
-
 
     @Get('/titulo/:titulo')
     @HttpCode(HttpStatus.OK)
@@ -26,9 +29,8 @@ export class PostagemController {
         return this.postagemService.findByTitulo(titulo);
     }
 
-
     @Post()
-    @HttpCode(HttpStatus.CREATED) // Retorna 201 Created
+    @HttpCode(HttpStatus.CREATED)
     create(@Body() postagem: Postagem): Promise<Postagem> {
         return this.postagemService.create(postagem);
     }
@@ -39,9 +41,8 @@ export class PostagemController {
         return this.postagemService.update(postagem);
     }
 
-
     @Delete('/:id')
-    @HttpCode(HttpStatus.NO_CONTENT) // Retorna 204 No Content
+    @HttpCode(HttpStatus.NO_CONTENT)
     delete(@Param('id', ParseIntPipe) id: number) {
         return this.postagemService.delete(id);
     }

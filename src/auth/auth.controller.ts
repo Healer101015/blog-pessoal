@@ -1,13 +1,18 @@
-import { Controller, Post, Body } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { LocalAuthGuard } from './local-auth.guard';
 import { AuthService } from './auth.service';
+import { UsuarioLogin } from './entities/usuariologin.entity';
 
-@Controller('/auth')
+@ApiTags('Usuario')
+@Controller("/usuarios")
 export class AuthController {
+    constructor(private authService: AuthService) { }
 
-    constructor(private service: AuthService) { }
-
-    @Post('/login')
-    login(@Body() user: any) {
-        return this.service.login(user);
+    @UseGuards(LocalAuthGuard)
+    @HttpCode(HttpStatus.OK)
+    @Post('/logar')
+    async login(@Body() user: UsuarioLogin): Promise<any> {
+        return this.authService.login(user);
     }
 }

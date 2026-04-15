@@ -1,20 +1,36 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
-import { Postagem } from '../../postagem/entities/postagem.entity';
+import { ApiProperty } from "@nestjs/swagger"
+import { IsEmail, IsNotEmpty, MinLength } from "class-validator"
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm"
+import { Postagem } from "../../postagem/entities/postagem.entity"
 
-@Entity('tb_usuarios')
+@Entity({ name: "tb_usuarios" })
 export class Usuario {
+
   @PrimaryGeneratedColumn()
-  id: number;
+  @ApiProperty()
+  id: number
 
-  @Column({ length: 255 })
-  nome: string;
+  @IsNotEmpty()
+  @Column({ length: 255, nullable: false })
+  @ApiProperty()
+  nome: string
 
-  @Column({ length: 255, unique: true })
-  usuario: string;
+  @IsEmail()
+  @Column({ length: 255, nullable: false })
+  @ApiProperty({ example: "email@email.com.br" })
+  usuario: string
 
-  @Column({ length: 255 })
-  senha: string;
+  @IsNotEmpty()
+  @MinLength(8)
+  @Column({ length: 255, nullable: false })
+  @ApiProperty()
+  senha: string
 
+  @Column({ length: 5000, nullable: true })
+  @ApiProperty()
+  foto: string
+
+  @ApiProperty()
   @OneToMany(() => Postagem, (postagem) => postagem.usuario)
-  postagem: Postagem[];
+  postagem: Postagem[]
 }
