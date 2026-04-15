@@ -1,8 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import request from 'supertest';
+const request = require('supertest');// <--- A CORREÇÃO ESTÁ AQUI
 import { AppModule } from '../src/app.module';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { DevService } from '../src/data/services/dev.service';
 
 describe('Testes dos Módulos Usuario e Auth (e2e)', () => {
   let token: any;
@@ -11,16 +11,20 @@ describe('Testes dos Módulos Usuario e Auth (e2e)', () => {
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [
-        TypeOrmModule.forRoot({
+      imports: [AppModule],
+    })
+      // Isolando o banco: Substitui o MySQL pelo SQLite temporário na memória
+      .overrideProvider(DevService)
+      .useValue({
+        createTypeOrmOptions: () => ({
           type: 'sqlite',
           database: ':memory:',
           entities: [__dirname + "./../src/**/entities/*.entity.ts"],
           synchronize: true,
           dropSchema: true,
         }),
-        AppModule],
-    }).compile();
+      })
+      .compile();
 
     app = moduleFixture.createNestApplication();
     app.useGlobalPipes(new ValidationPipe());
@@ -28,7 +32,9 @@ describe('Testes dos Módulos Usuario e Auth (e2e)', () => {
   });
 
   afterAll(async () => {
-    await app.close();
+    if (app) {
+      await app.close();
+    }
   });
 
   it("01 - Deve Cadastrar um novo Usuário", async () => {
@@ -72,7 +78,7 @@ describe('Testes dos Módulos Usuario e Auth (e2e)', () => {
   it("04 - Deve Listar todos os Usuários", async () => {
     return request(app.getHttpServer())
       .get('/usuarios/all')
-      .set('Authorization', `${token}`)
+      .set('Authorization', `Bearer ${token}`) // <--- ADICIONE A PALAVRA 'Bearer ' AQUI
       .send({})
       .expect(200);
   });
@@ -80,7 +86,7 @@ describe('Testes dos Módulos Usuario e Auth (e2e)', () => {
   it("05 - Deve Atualizar um Usuário", async () => {
     return request(app.getHttpServer())
       .put('/usuarios/atualizar')
-      .set('Authorization', `${token}`)
+      .set('Authorization', `Bearer ${token}`) // <--- ADICIONE A PALAVRA 'Bearer ' AQUI
       .send({
         id: usuarioId,
         nome: 'Root Atualizado',

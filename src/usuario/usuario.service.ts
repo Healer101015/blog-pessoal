@@ -2,6 +2,7 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Usuario } from './entities/usuario.entity';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsuarioService {
@@ -45,7 +46,8 @@ export class UsuarioService {
         let buscaUsuario = await this.findByUsuario(usuario.usuario);
 
         if (!buscaUsuario) {
-            // Nota: Em um sistema real, a senha deve ser criptografada aqui
+            // Criptografando a senha antes de salvar na base de dados!
+            usuario.senha = await bcrypt.hash(usuario.senha, 10);
             return await this.usuarioRepository.save(usuario);
         }
 
@@ -62,6 +64,8 @@ export class UsuarioService {
         if (buscaUsuario && buscaUsuario.id !== usuario.id)
             throw new HttpException('Usuário (e-mail) já cadastrado!', HttpStatus.BAD_REQUEST);
 
+        // Criptografando a senha antes de atualizar!
+        usuario.senha = await bcrypt.hash(usuario.senha, 10);
         return await this.usuarioRepository.save(usuario);
     }
 }
