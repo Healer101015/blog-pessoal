@@ -13,7 +13,7 @@ import { DevService } from './data/services/dev.service';
   imports: [
     ConfigModule.forRoot(),
     TypeOrmModule.forRootAsync({
-      useClass: DevService, // <--- AQUI: Mudei de ProdService para DevService
+      useClass: ProdService, // <--- AQUI: Mudei de ProdService para DevService
       imports: [ConfigModule],
     }),
     PostagemModule,
